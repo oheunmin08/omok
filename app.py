@@ -76,7 +76,11 @@ else:
             kind = 'secondary'                    # 흰 버튼
             if (r, c) == last:
                 kind = 'primary'                  # 마지막 수는 빨간 버튼
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}', type=kind,
+            label = MARK[board[r][c]]
+            ban = not done and is_forbidden(board, r, c, st.session_state.stone)
+            if ban:
+                label = '❌'                      # 지금 차례가 둘 수 없는 빈칸
+            clicked = cols[c].button(label, key=f'{r}-{c}', type=kind, disabled=ban,
                                      use_container_width=True)
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
@@ -121,6 +125,7 @@ st.markdown('''
 - **흑** : **정확히 5개**일 때만 승리. **3-3 금지**, **장목(6개 이상) 금지**
 - **백** : 5개 이상이면 승리(6목도 승리). 3-3도 둘 수 있다.
 - 3-3 : 한 번에 열린3을 두 줄 만드는 자리
+- 흑 차례에 둘 수 없는 자리(3-3 · 장목)는 ❌로 표시되고 누를 수 없다.
 - [새 게임] : 전적은 그대로, 먼저 둘 돌을 다시 고른다.
 - [처음으로 돌아가기] : 전적을 0승부터 다시 시작한다.
 ''')
