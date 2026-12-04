@@ -23,6 +23,7 @@ def new_game(first):                              # 새 판: 먼저 둘 돌을 �
     st.session_state.stone = first
     st.session_state.result = ''                  # '' 진행중 / '흑' / '백' / '무승부'
     st.session_state.msg = ''                     # 3-3 경고 문구
+    st.session_state.history = []                 # 둔 순서 기록 [(r, c), ...]
     st.session_state.page = 'play'
 
 
@@ -56,20 +57,30 @@ else:
     if st.session_state.msg:
         st.warning(st.session_state.msg)
 
+    history = st.session_state.history
+    last = None
+    if history:                                   # 둔 수가 있을 때만
+        last = history[-1]                        # 마지막 수 (r, c)
+
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
+            kind = 'secondary'                    # 흰 버튼
+            if (r, c) == last:
+                kind = 'primary'                  # 마지막 수는 빨간 버튼
+            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}', type=kind,
                                      use_container_width=True)
             if clicked and not done and board[r][c] == EMPTY:
                 stone = st.session_state.stone
                 board[r][c] = stone
+                history.append((r, c))                     # 돌을 놓은 직후 기록
                 st.session_state.msg = ''
                 if is_win(board, r, c):
                     st.session_state.result = stone
                     st.session_state.wins[stone] += 1
                 elif is_double_three(board, r, c):
                     board[r][c] = EMPTY                    # 3-3이면 되돌리기
+                    history.pop()                          # 기록도 되돌리기
                     st.session_state.msg = '3-3 금지 자리입니다. 다른 곳에 두세요.'
                 elif is_full(board):
                     st.session_state.result = '무승부'
