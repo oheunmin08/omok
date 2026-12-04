@@ -42,10 +42,14 @@ def count_dir(board, r, c, dr, dc):
 
 
 # [블록5] 방금 둔 (r, c)로 이겼는가? : 4줄 × 양쪽 방향
+#         (심화A) 흑은 정확히 5개, 백은 5개 이상(6목도 승리)
 def is_win(board, r, c):
+    stone = board[r][c]                  # 방금 둔 돌: '흑' 또는 '백'
     for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
         total = 1 + count_dir(board, r, c, dr, dc) + count_dir(board, r, c, -dr, -dc)
-        if total >= WIN:
+        if stone == BLACK and total == WIN:   # 흑: 정확히 5개
+            return True
+        if stone == WHITE and total >= WIN:   # 백: 5개 이상
             return True
     return False
 
@@ -100,3 +104,12 @@ def board_text(board):
             line.append(shape[board[r][c]])
         lines.append(f'{r:2} ' + ' '.join(line))
     return '\n'.join(lines)
+
+
+# [블록11] (심화A) 장목인가? : 한 줄이라도 6개 이상(WIN 초과) 이어지면 True
+def is_overline(board, r, c):
+    for dr, dc in [(0, 1), (1, 0), (1, 1), (1, -1)]:
+        total = 1 + count_dir(board, r, c, dr, dc) + count_dir(board, r, c, -dr, -dc)
+        if total > WIN:
+            return True
+    return False
