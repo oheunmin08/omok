@@ -27,6 +27,14 @@ def new_game(first):                              # 새 판: 먼저 둘 돌을 �
     st.session_state.page = 'play'
 
 
+def undo():                                       # [무르기] : 마지막 한 수 되돌리기
+    r, c = st.session_state.history.pop()         # 마지막 수를 기록에서 꺼내고
+    board = st.session_state.board
+    st.session_state.stone = board[r][c]          # 차례 = 그 칸에 있던 돌 (둔 사람이 다시)
+    board[r][c] = EMPTY                           # 그 칸을 빈칸으로
+    st.session_state.msg = ''
+
+
 def go_start():                                   # [새 게임] : 순서 선택 화면으로
     st.session_state.page = 'start'
 
@@ -93,9 +101,11 @@ else:
         st.info('무승부입니다.')
     elif done:
         st.success(f'{st.session_state.result}이 이겼습니다!')
-    c1, c2 = st.columns(2)
-    c1.button('새 게임', on_click=go_start, use_container_width=True)
-    c2.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
+    c1, c2, c3 = st.columns(3)
+    c1.button('무르기', on_click=undo, disabled=done or not history,   # 끝났거나 둔 수가 없으면 못 누름
+              use_container_width=True)
+    c2.button('새 게임', on_click=go_start, use_container_width=True)
+    c3.button('처음으로 돌아가기', on_click=go_home, use_container_width=True)
 
 # ④ 전적 · 게임 규칙 (항상 아래에)
 wins = st.session_state.wins
