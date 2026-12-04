@@ -2,7 +2,8 @@
 
 Streamlit으로 만든 15×15 오목 게임 (SW 개발도구및환경 기말프로젝트)
 
-- 배포 주소: (배포 후 기록)
+- 배포 주소: https://oheunmin-omok.streamlit.app/
+- GitHub: https://github.com/oheunmin08/omok
 
 ## 게임 규칙
 - 15×15 판에 흑과 백이 번갈아 한 개씩 돌을 놓는다.
